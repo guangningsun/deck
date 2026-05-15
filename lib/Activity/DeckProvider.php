@@ -238,11 +238,20 @@ class DeckProvider implements IProvider {
 
 	private function parseParamForAttachment($paramName, $subjectParams, $params) {
 		if (array_key_exists($paramName, $subjectParams)) {
+			$attachmentId = $subjectParams[$paramName]['id'];
+			$attachmentData = $subjectParams[$paramName]['data'] ?? '';
+			// Use /f/{fileid} URL for file attachments (bypasses Deck permission check)
+			// Fall back to deck.attachment.display route for non-file attachments
+			if (isset($subjectParams[$paramName]['fileid'])) {
+				$link = $this->urlGenerator->linkToRoute('core.files.landing', ['fileid' => $subjectParams[$paramName]['fileid']]);
+			} else {
+				$link = $this->urlGenerator->linkToRoute('deck.attachment.display', ['cardId' => $subjectParams['card']['id'], 'attachmentId' => $attachmentId]);
+			}
 			$params[$paramName] = [
 				'type' => 'highlight',
-				'id' => (string)$subjectParams[$paramName]['id'],
-				'name' => $subjectParams[$paramName]['data'],
-				'link' => $this->urlGenerator->linkToRoute('deck.attachment.display', ['cardId' => $subjectParams['card']['id'], 'attachmentId' => $subjectParams['attachment']['id']]),
+				'id' => (string)$attachmentId,
+				'name' => $attachmentData,
+				'link' => $link,
 			];
 		}
 		return $params;

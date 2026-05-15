@@ -548,7 +548,17 @@ class ActivityManager {
 
 	private function findDetailsForAttachment($attachment) {
 		$data = $this->findDetailsForCard($attachment->getCardId());
-		return array_merge($data, ['attachment' => $attachment]);
+		$attachmentData = [
+			'id' => $attachment->getId(),
+			'data' => $attachment->getData(),
+			'type' => $attachment->getType(),
+		];
+		// Include fileid if this is a file attachment so the activity link can use /f/{fileid}
+		$extendedData = $attachment->jsonSerialize()['extendedData'] ?? [];
+		if (isset($extendedData['fileid'])) {
+			$attachmentData['fileid'] = $extendedData['fileid'];
+		}
+		return array_merge($data, ['attachment' => $attachmentData]);
 	}
 
 	private function findDetailsForAcl($aclId) {
