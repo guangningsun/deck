@@ -200,7 +200,14 @@ class CardApiController extends ApiController {
 	#[CORS]
 	#[NoCSRFRequired]
 	public function reorder(int $stackId, int $order): DataResponse {
-		$card = $this->cardService->reorder((int)$this->request->getParam('cardId'), $stackId, $order);
+		// Read stackId from request body to allow moving cards between stacks.
+		// Note: $stackId parameter comes from the URL route ({stackId} in the path),
+		// which is the SOURCE stack. The target/destination stackId must come
+		// from the request body to allow moving a card to a different stack.
+		$input = json_decode(file_get_contents('php://input'), true);
+		$targetStackId = isset($input['stackId']) ? (int)$input['stackId'] : $stackId;
+
+		$card = $this->cardService->reorder((int)$this->request->getParam('cardId'), $targetStackId, $order);
 		return new DataResponse($card, HTTP::STATUS_OK);
 	}
 }
